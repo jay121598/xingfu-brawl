@@ -1,0 +1,1073 @@
+:root {
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --visible-y: 0px;
+  --visible-h: 100vh;
+  --visible-h: 100dvh;
+}
+#safeMeasure {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  display: block;
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  padding: var(--st) var(--sr) var(--sb) var(--sl);
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body,
+.scr,
+.scr *:not(#ctrl *),
+dialog {
+  touch-action: auto;
+}
+.scr,
+.scr.ovf {
+  top: var(--visible-y);
+  height: var(--visible-h);
+  bottom: auto;
+  overscroll-behavior: contain;
+}
+button,
+.card,
+a,
+#tap {
+  touch-action: manipulation;
+}
+button:focus-visible,
+.card:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+#game,
+#dlg {
+  touch-action: none;
+}
+#menu #quick {
+  display: flex;
+  gap: 12px;
+  order: 8;
+  margin-top: 2px;
+}
+#quick .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 15px;
+  animation: none;
+}
+#quick svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#quick #applyUpdate,
+#quick [data-install] {
+  text-shadow: none;
+  color: #182047;
+  background: var(--gr);
+  box-shadow:
+    inset 0 -4px 0 var(--grd),
+    0 0 0 3px var(--ink);
+}
+#olcMenu[data-local]::after {
+  content: "本機";
+  color: #ffe57f;
+}
+.offline #olcMenu:not([data-local]) span {
+  display: none;
+}
+.offline #olcMenu:not([data-local])::after {
+  content: "離線練習";
+  color: #ffe57f;
+}
+#login .form .msg {
+  color: #ffd8be;
+  font-size: 14px;
+}
+#menu .logo,
+#tap .logo {
+  white-space: nowrap;
+}
+#menu .win {
+  max-width: 100%;
+}
+#tap .logo {
+  font-size: min(16vh, 18vw, 110px);
+}
+#tap .tapgo {
+  max-width: 95%;
+  font-size: clamp(16px, 4vw, 22px);
+  text-align: center;
+}
+#menu .win > h2,
+#menu .mb,
+#quick button {
+  animation: none;
+}
+#menu .win .mb {
+  min-height: 44px;
+}
+#menu .win .mb small {
+  letter-spacing: 0;
+}
+#menu .mtg button {
+  min-width: 0;
+  letter-spacing: 0;
+}
+#menu .mtg .tog {
+  gap: 6px;
+}
+#pause .pzw {
+  margin: 24px auto 14px;
+}
+#pause .mb {
+  min-height: 44px;
+  min-width: 0;
+}
+#pause .pzg {
+  align-items: center;
+}
+#pause .pzL,
+#pause .pzR {
+  min-width: 0;
+}
+#pause .pzR {
+  gap: 10px;
+}
+#pause #pzNote:empty {
+  display: none;
+}
+#pause .pzg .pzL .mb {
+  padding: 10px 6px;
+}
+#login .lgw,
+.lob,
+.shw,
+.bdw,
+.stw {
+  min-width: 0;
+}
+#chat input,
+#login input,
+#online input:not([type="checkbox"]) {
+  font-size: 16px;
+  min-width: 0;
+}
+#chat .clist {
+  max-height: none;
+  min-height: 0;
+}
+#chat .cbox {
+  width: min(720px, 100%);
+}
+#chat .cm b {
+  max-width: 31%;
+  overflow-wrap: anywhere;
+}
+#chat .cm span {
+  overflow-wrap: anywhere;
+}
+#chat h2,
+#chat .olc,
+#chat .row {
+  flex: none;
+}
+#chat .crow input {
+  flex: 1;
+}
+#chat .crow {
+  align-items: center;
+}
+#chat .crow button,
+#bChatBack {
+  min-height: 42px;
+  min-width: 68px;
+}
+#sel .card[role="button"] {
+  cursor: pointer;
+}
+#sel .info {
+  line-height: 1.62;
+}
+#stDet,
+.lgw,
+.lob,
+.rbar,
+#rmList,
+.shl {
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#stDet {
+  flex-shrink: 1;
+}
+#stDet .mb {
+  flex: none;
+  min-height: 44px;
+  position: sticky;
+  bottom: 3px;
+}
+#story .stmap {
+  overflow: hidden;
+}
+#chList {
+  min-width: 0;
+}
+#story .stn {
+  scroll-snap-align: center;
+}
+#bdTop b {
+  max-width: 100%;
+}
+.bdr > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#bdList {
+  width: 100%;
+}
+#menu.oversize {
+  justify-content: flex-start;
+}
+@media (max-width: 1000px), (max-height: 620px) {
+  .scr {
+    padding: calc(var(--st) + 12px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);
+    gap: 10px;
+  }
+  .scr.show.v3,
+  #shop.show {
+    padding-top: calc(var(--st) + 12px);
+  }
+  .scr.show .tbar {
+    position: static;
+    flex: none;
+    align-self: stretch;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 0 4px;
+  }
+  .scr.show .tbar h2 {
+    font-size: 18px;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+  #menu.show {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.68fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "online account" "logo play" "sub play" "actions play" "links play";
+    justify-items: center;
+    align-content: center;
+    gap: 11px 20px;
+    overflow-y: auto;
+    max-width: 100%;
+  }
+  #menu .logo {
+    grid-area: logo;
+    align-self: end;
+    font-size: clamp(28px, min(6.6vw, 14vh), 64px);
+    margin: 0 0 2px;
+    letter-spacing: 2px;
+  }
+  #menu .sub {
+    grid-area: sub;
+    display: block;
+    font-size: 9px;
+    margin: 1px 0 5px;
+    letter-spacing: 2px;
+  }
+  #menu .win {
+    grid-area: play;
+    align-self: center;
+    margin: 0;
+    max-width: 490px;
+    width: 100%;
+    padding: 12px;
+  }
+  #menu .win > h2 {
+    display: none;
+  }
+  #menu .mgrid.mm {
+    gap: 11px;
+  }
+  #menu .mgrid.mm .mb {
+    font-size: clamp(15px, 2.3vw, 19px);
+    letter-spacing: 1px;
+    padding: 8px 4px;
+    line-height: 1.25;
+  }
+  #menu .mgrid.mm small {
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  #menu .mgrid.mm > .mb.big {
+    font-size: 21px;
+  }
+  #menu .mtg {
+    margin-top: 11px;
+    gap: 10px;
+  }
+  #menu .mtg button {
+    padding: 6px;
+    font-size: 14px;
+  }
+  #menu .mtg .sw {
+    width: 26px;
+    height: 14px;
+  }
+  #menu .mtg .sw::after,
+  #menu .mtg .sw::before {
+    width: 12px;
+    height: 12px;
+  }
+  #menu .mtg .sw.on::after,
+  #menu .mtg .sw.on::before {
+    left: 13px;
+  }
+  #menu #quick {
+    grid-area: actions;
+    width: 100%;
+    min-width: 0;
+    max-width: 340px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #quick button.chip {
+    min-width: 0;
+    font-size: 14px;
+    padding: 4px 3px;
+    white-space: nowrap;
+    margin: 0;
+  }
+  #menu #olcMenu {
+    grid-area: online;
+    justify-self: start;
+    position: static;
+    gap: 5px;
+    padding: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #menu #acct {
+    grid-area: account;
+    position: static;
+    justify-self: end;
+    max-width: 100%;
+    padding: 0;
+    gap: 5px;
+    box-shadow: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    min-height: 42px;
+  }
+  #menu #acct b {
+    color: var(--ink);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 20vw;
+  }
+  #acct .chip {
+    min-height: 42px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  #menu #chatDock,
+  #room #chatDock {
+    display: none !important;
+  }
+  #menu #dockMini,
+  #room #dockMini {
+    position: static;
+    margin: 0;
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  #menu #dockMini {
+    grid-area: links;
+    justify-self: start;
+    position: relative;
+    inset: auto;
+    width: 48%;
+  }
+  #menu .fbox {
+    display: none !important;
+  }
+  #menu .mLinks {
+    display: flex;
+    grid-area: links;
+    justify-self: end;
+    gap: 8px;
+    width: 48%;
+    justify-content: space-between;
+  }
+  #menu .mLinks a {
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    color: white;
+    min-height: 44px;
+    flex: 1;
+    background: var(--nv);
+    box-shadow: 0 0 0 3px var(--ink);
+    font-size: 14px;
+  }
+  #menu .mLinks a:last-child {
+    color: #ffc2de;
+  }
+  #sel .selw {
+    display: grid;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+    height: 100%;
+    width: min(950px, 100%);
+  }
+  #sel .selL,
+  #sel .selR {
+    gap: 12px;
+    overflow: visible;
+  }
+  #sel .selL h2 {
+    margin: 4px 0;
+    font-size: 17px;
+    padding: 6px 12px;
+  }
+  #sel #cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+    gap: 10px;
+    align-content: start;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px;
+    width: 100%;
+    mask-image: none;
+  }
+  #sel .card {
+    width: auto;
+    margin: 0;
+    min-height: 95px;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #sel .card canvas {
+    width: 36px;
+    height: 60px;
+  }
+  #sel .card b {
+    font-size: 14px;
+    margin-top: 3px;
+  }
+  #sel .card i {
+    font-size: 11px;
+  }
+  #sel .info {
+    width: 100%;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+    font-size: 14px;
+    padding: 9px 11px;
+  }
+  #sel .selR .row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  #sel .row .mb {
+    min-width: 0;
+    min-height: 46px;
+    flex: 1;
+    padding: 5px 3px;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  #sel #bBack {
+    flex: 0.62;
+  }
+  #sel #bDAtk {
+    flex: 1.25;
+  }
+  #help .info {
+    flex: 0 1 auto;
+    min-height: 0;
+    font-size: 15px;
+    max-height: none;
+  }
+  #help > button,
+  #help h2 {
+    flex: none;
+    min-height: 42px;
+  }
+  #board .bdw {
+    gap: 13px;
+  }
+  #board .bdr {
+    grid-template-columns: 32px minmax(0, 1fr) 40px 40px 48px;
+    padding: 0 5px;
+    min-height: 36px;
+  }
+  .lgw,
+  .lob,
+  #shop .shw {
+    max-height: none;
+    gap: 14px;
+    padding: 7px 6px 12px;
+    width: 100%;
+  }
+  #login .lgw {
+    align-items: safe center;
+    min-height: 0;
+  }
+  #login .form {
+    min-width: 0;
+    gap: 8px;
+  }
+  #login .form .row {
+    flex-wrap: nowrap;
+  }
+  #login .form .mb {
+    min-height: 44px;
+    padding: 6px 3px;
+    letter-spacing: 0;
+  }
+  .lgL .pxc {
+    font-size: 13px;
+  }
+  #online .lob > .panel {
+    min-height: 296px;
+    height: max-content;
+  }
+  #online .lobR {
+    min-width: 182px;
+  }
+  #online .lgo > .mb,
+  #online .lcr .mb {
+    font-size: 17px;
+  }
+  #online .mcard {
+    min-height: 55px;
+  }
+  #online .mcard b {
+    font-size: 13px;
+  }
+  #online .mcard .dots {
+    display: none;
+  }
+  #online .tbar,
+  #room .tbar {
+    flex-wrap: wrap;
+  }
+  #room .tbar {
+    max-height: 104px;
+    overflow: auto;
+    padding: 5px;
+  }
+  #room #rmList {
+    justify-content: safe center;
+    overflow: auto;
+    min-height: 112px;
+    align-items: safe center;
+    padding: 8px;
+  }
+  #room .rbar {
+    flex: none;
+    overflow: auto;
+    padding: 6px;
+    gap: 10px;
+  }
+  #room .rbar .mb {
+    min-height: 42px;
+    padding: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #room #bRmStart {
+    min-width: 102px;
+    font-size: 16px;
+  }
+  #room .rst {
+    min-width: 114px;
+  }
+  #room .seat {
+    min-width: 98px;
+    width: 98px;
+    height: 138px;
+  }
+  #room .seat canvas {
+    width: 34px;
+    height: 56px;
+  }
+  #room #dockMini {
+    flex: none;
+    position: relative;
+    inset: auto;
+    align-self: start;
+  }
+  #room .seg {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #room .seg .chip {
+    min-height: 36px;
+  }
+  #shop .shl {
+    min-width: 150px;
+    max-width: 210px;
+  }
+  #shop .shl > * {
+    flex: none;
+  }
+  #shop .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    flex: none;
+    padding: 5px;
+  }
+  #shop .tabs button {
+    white-space: nowrap;
+    min-height: 42px;
+  }
+  .slist {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  }
+  #shop .si button {
+    min-height: 42px;
+  }
+  #pause .pzw {
+    width: min(96%, 640px);
+    padding: 12px;
+  }
+  #pause .pzw h2,
+  #pause .pzR > b {
+    display: none;
+  }
+  #pause .pzR {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px;
+  }
+  #pause .pzR .mb {
+    font-size: 14px;
+    padding: 4px;
+    gap: 5px;
+    letter-spacing: 0;
+    justify-content: center;
+  }
+  #pause .pzR .sw {
+    display: none;
+  }
+  #pause .pzR .mb:has(.sw.on) {
+    color: #93ffbd;
+  }
+  #pause .pzR .mb:has(.sw.on):after {
+    content: "✓";
+  }
+  #pause .pzg {
+    gap: 12px;
+  }
+  #pause .pzR .mb:last-of-type {
+    grid-column: 1/-1;
+  }
+  #pause #bResume {
+    font-size: 18px;
+  }
+}
+@media (min-width: 1001px) and (min-height: 621px) {
+  #menu .mLinks {
+    display: none;
+  }
+  #menu {
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+  #menu > * {
+    flex-shrink: 0;
+  }
+}
+@media (max-height: 385px) and (orientation: landscape) {
+  #menu.show {
+    gap: 8px 14px;
+    grid-template-rows: 40px minmax(40px, 1fr) auto auto auto;
+    align-content: safe center;
+  }
+  #menu .mgrid.mm .mb {
+    padding: 4px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  #menu .mgrid.mm small {
+    display: none;
+  }
+  #menu .mtg button {
+    font-size: 13px;
+  }
+  #menu .win {
+    padding: 10px;
+  }
+  #menu .mgrid.mm,
+  #menu .mtg {
+    gap: 10px;
+  }
+  #menu .logo {
+    font-size: min(5.7vw, 13vh);
+  }
+  #menu .sub {
+    margin: 0;
+  }
+  #quick .chip svg {
+    display: none;
+  }
+  #menu #acct,
+  #menu #acct .chip {
+    min-height: 38px;
+  }
+  #story .stdet {
+    gap: 5px;
+  }
+  #story .stdet .stboss canvas {
+    width: 24px;
+    height: 40px;
+  }
+  #story .stdet .stboss {
+    padding: 5px;
+  }
+  #story .stdet p {
+    font-size: 12px;
+  }
+  #story .stdet > em {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  #quick button.chip,
+  #menu #dockMini {
+    font-size: 13px;
+    padding: 3px;
+  }
+  #quick button svg,
+  #online .tbar .olc,
+  #story .tbar .sub2 {
+    display: none;
+  }
+  #menu .mtg button {
+    font-size: 13px;
+    padding: 5px 2px;
+    justify-content: center;
+  }
+  #menu .mtg .sw {
+    display: none;
+  }
+  #menu .mtg .mb:has(.sw.on) {
+    color: #81ffaf;
+  }
+  #menu .mtg .mb:has(.sw.on)::after {
+    content: "✓";
+  }
+  #menu .mtg {
+    gap: 10px;
+  }
+  #online .lob {
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+  #online .lob .panel {
+    flex-basis: 100%;
+  }
+}
+@media (orientation: portrait), (max-width: 510px) {
+  #menu.show {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto max-content auto auto;
+    grid-template-areas: "online account" "logo logo" "sub sub" "play play" "actions actions" "links links";
+    column-gap: 8px;
+    row-gap: 14px;
+    align-content: safe center;
+  }
+  #menu .logo {
+    font-size: clamp(36px, 11.5vw, 64px);
+    margin-top: 10px;
+  }
+  #menu .win,
+  #menu #quick {
+    width: min(100%, 440px);
+    max-width: none;
+  }
+  #menu #dockMini {
+    justify-self: center;
+    transform: translateX(calc(-50% - 6px));
+    width: min(47%, 212px);
+  }
+  #menu .mLinks {
+    justify-self: center;
+    transform: translateX(calc(50% + 6px));
+    width: min(47%, 212px);
+  }
+  #menu .mgrid.mm .mb {
+    min-height: clamp(46px, 8vh, 68px);
+    font-size: 17px;
+  }
+  #menu .mgrid.mm small {
+    font-size: 12px;
+  }
+  #menu .mtg button {
+    min-height: 46px;
+    font-size: 14px;
+  }
+  #menu #acct[data-signed="yes"] {
+    flex-wrap: wrap;
+  }
+  #menu #olcMenu {
+    font-size: 11px;
+    gap: 4px;
+  }
+  #sel .selw {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  #sel #cards {
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  }
+  #story .stw,
+  #board .bdw,
+  #login .lgw,
+  #shop .shw {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #login .lgw {
+    justify-content: safe center;
+    align-items: center;
+  }
+  #login .lgL {
+    display: none;
+  }
+  #login .form {
+    flex: none;
+    width: 100%;
+    margin: auto;
+  }
+  #story .stmap {
+    flex: 0 1 185px;
+    min-height: 110px;
+  }
+  #story .stdet {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #board .bdtop {
+    flex-direction: row;
+    width: 100%;
+    height: 100px;
+  }
+  #board .bdtop .g1 {
+    flex: 1;
+  }
+  #board .bdr2 {
+    flex: 2;
+  }
+  #board .bdc b {
+    font-size: 14px;
+  }
+  #board .bdc i {
+    font-size: 10px;
+  }
+  #shop .shl {
+    max-width: 100%;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  #shop #shopCv {
+    grid-row: span 3;
+  }
+  #shop .shr span {
+    display: none;
+  }
+  #shop .shm {
+    min-height: 175px;
+  }
+  #pause .pzg {
+    grid-template-columns: 1fr;
+  }
+  #pause .pzw {
+    max-width: 400px;
+  }
+  #room .rbar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #room .rst {
+    display: none;
+  }
+  #room .rbar button {
+    min-width: 0;
+  }
+}
+@media (max-height: 305px) and (orientation: landscape) {
+  #menu.show {
+    grid-template-rows: 40px minmax(36px, 1fr) auto auto;
+    grid-template-areas: "online account" "logo play" "actions play" "links play";
+    align-content: start;
+  }
+  #menu .sub {
+    display: none;
+  }
+  #menu .win {
+    align-self: start;
+  }
+  #menu,
+  #pause {
+    padding-top: calc(var(--st) + 8px);
+    padding-bottom: calc(var(--sb) + 8px);
+  }
+  #menu .mgrid.mm .mb,
+  #menu .mtg button {
+    min-height: 40px;
+  }
+}
+.keyboard #chat h2,
+.keyboard #chat .olc,
+.keyboard #chat .cfoot,
+.keyboard #chat > .row {
+  display: none;
+}
+.keyboard #login .lgL,
+.keyboard #login .tbar {
+  display: none;
+}
+.keyboard #chat,
+.keyboard #login {
+  padding-block: 6px;
+}
+.keyboard #login .form {
+  flex: none;
+  width: min(96%, 440px);
+  margin: auto;
+}
+.keyboard #login .lgw {
+  align-items: flex-start;
+}
+@media (min-width: 511px) and (orientation: landscape) and (max-height: 620px) {
+  #menu .logo {
+    align-self: center;
+    position: relative;
+    top: 6px;
+  }
+  #menu .sub {
+    position: relative;
+    top: -4px;
+  }
+}
+@media (max-height: 326px) and (orientation: landscape) {
+  #menu .logo {
+    top: 0;
+    font-size: clamp(26px, 10.5vh, 34px);
+  }
+}
+#menu .win .mb {
+  overflow-wrap: anywhere;
+}
+#menu .mLinks a:active {
+  background: var(--bl2);
+}
+#menu .win .mb small {
+  line-height: 1.3;
+}
+#login .form .row button {
+  min-width: 0;
+  white-space: nowrap;
+}
+#login .form .msg {
+  line-height: 1.4;
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  #login .form .sub2 {
+    display: none;
+  }
+}
+#menu .mgrid.mm .mb small {
+  margin-inline: auto;
+}
+
+/* Six modes fit in one row on wide screens, or two rows on narrow phones. */
+@media (max-width: 570px) {
+  #board .tbar {
+    flex-wrap: wrap;
+  }
+  .bdtabs .chip {
+    padding: 6px;
+    font-size: 12px;
+  }
+  #board .bdr.cr {
+    grid-template-columns: 30px minmax(0, 1fr) 22% 15% 15%;
+    font-size: 12px;
+  }
+  #bdChar .cr i {
+    display: block;
+    margin-left: 0;
+    font-size: 10px;
+  }
+  #bdCList .cr {
+    min-height: 40px;
+  }
+  #lmModes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #online .lob > .panel {
+    min-height: 0;
+    gap: 5px;
+    padding-block: 10px;
+  }
+  #online .lobR {
+    min-height: 200px;
+  }
+  #online .mcard {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  #online .mcard[data-m="relay"] small {
+    font-size: 10px;
+  }
+  #online .lgo {
+    min-height: 76px;
+  }
+  #online .lcr {
+    gap: 6px;
+  }
+  #online .lcr .mb {
+    padding-block: 4px;
+  }
+  #online .msg:empty {
+    display: none;
+  }
+}

@@ -1,0 +1,162 @@
+/* ===== 對戰 UI 預覽：觸控按鍵 ===== */
+
+#ctrl .b {
+  opacity: 0.82;
+  transition: opacity 0.1s;
+}
+#ctrl .b.on {
+  opacity: 1;
+}
+#ctrl .b .cdn {
+  font-size: calc(var(--u) * 0.32) !important;
+  color: #fff !important;
+  text-shadow: 0 2px 0 var(--ink) !important;
+}
+#ctrl .b.cd {
+  opacity: calc(var(--alpha) * 0.72);
+}
+#ctrl .b.cd > span {
+  opacity: 0.3;
+}
+#ctrl .b .cdn {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--u) * 0.42) !important;
+}
+
+/* ===== 對戰 UI 預覽 v2：按鍵配置 ===== */
+
+/* 技能用不同顏色，方便記位置 */
+#ctrl #s1 {
+  background: rgba(42, 140, 92, 0.78);
+}
+#ctrl #s2 {
+  background: rgba(40, 110, 170, 0.78);
+}
+#ctrl #s3 {
+  background: rgba(170, 96, 36, 0.78);
+}
+#ctrl #s1.on,
+#ctrl #s2.on,
+#ctrl #s3.on {
+  background: #fff !important;
+  color: var(--txt);
+}
+#ctrl .b em {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-style: normal;
+  font-size: calc(var(--u) * 0.17);
+  opacity: 0.85;
+  background: rgba(20, 18, 31, 0.55);
+  padding: 0 3px;
+  line-height: 1.3;
+}
+#ctrl .b span {
+  font-size: calc(var(--u) * 0.34);
+}
+#ctrl .b span.l3 {
+  font-size: calc(var(--u) * 0.27);
+}
+#ctrl .b span.l4 {
+  font-size: calc(var(--u) * 0.21);
+}
+#ctrl #atk span {
+  font-size: calc(var(--u) * 0.6);
+}
+#ctrl #jmp span {
+  font-size: calc(var(--u) * 0.4);
+}
+#ctrl .b.on {
+  transform: translateY(3px) scale(0.96);
+}
+/* 大招鍵：粉紅框＋能量填充 */
+#ctrl #s4 {
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.35),
+    0 -3px 0 #ff7ac0,
+    0 3px 0 #ff7ac0,
+    -3px 0 0 #ff7ac0,
+    3px 0 0 #ff7ac0;
+}
+/* 方向滑桿 */
+
+#ctrl #pad::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -0.5) -10px -10px -10px;
+}
+#ctrl #pad div {
+  font-size: calc(var(--u) * 0.5) !important;
+  transition: background 0.06s;
+}
+#ctrl #pad .knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 0.9);
+  height: calc(var(--u) * 0.9);
+  margin-top: calc(var(--u) * -0.45);
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 -3px 0 rgba(255, 255, 255, 0.55),
+    0 3px 0 rgba(255, 255, 255, 0.55),
+    -3px 0 0 rgba(255, 255, 255, 0.55),
+    3px 0 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.05s;
+}
+#ctrl #pad.act .knob {
+  background: rgba(255, 210, 63, 0.75);
+  box-shadow:
+    0 -3px 0 var(--ink),
+    0 3px 0 var(--ink),
+    -3px 0 0 var(--ink),
+    3px 0 0 var(--ink);
+}
+#ctrl #pad.jmp .knob {
+  background: #47cdf0;
+  margin-top: calc(var(--u) * -0.75);
+}
+#ctrl #pad .hint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -0.42);
+  transform: translateX(-50%);
+  text-decoration: none;
+  font-size: calc(var(--u) * 0.2);
+  color: #fff;
+  text-shadow: 0 2px 0 var(--ink);
+  opacity: 0.7;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#ctrl #pad.act .hint {
+  opacity: 0;
+}
+
+#ctrl #s4 .cdn {
+  inset: auto;
+  top: 3px;
+  right: 4px;
+  display: block;
+  font-size: calc(var(--u) * 0.2) !important;
+  color: #ffd1e6 !important;
+}
+#ctrl #s4.full::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  box-shadow:
+    0 -3px 0 #ff7ac0,
+    0 3px 0 #ff7ac0,
+    -3px 0 0 #ff7ac0,
+    3px 0 0 #ff7ac0;
+  animation: pxBlink 0.5s steps(2) infinite;
+  pointer-events: none;
+}
