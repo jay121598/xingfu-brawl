@@ -2245,7 +2245,7 @@ function xhWorld(dt){
     for(const t of G.fighters){if(t.team===D.team||t.alive===false||t.out||t.koT>0||t.isClone)continue;
       const s=t.boss?1.5:3;t.stun=Math.max(t.stun||0,s);t.blindT=s;floatT(cx(t),t.y-26,'眼睛好痛！','#ffffff',11,1.4,-16)}}}
 function xhTick(e,dt){for(const k of['feverT','blindT','clungT'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);
-  if(e.xhPull){const P=e.xhPull,T=P.tgt;P.t-=dt;if(!T||T.alive===false||T.koT>0||P.t<=0){e.xhPull=null}else{const d=cx(T)-cx(e),need=e.w/2+T.w/2+4;if(Math.abs(d)<=need){e.xhPull=null;e.vx=0}else{const st=Math.min(Math.abs(d)-need,640*dt);e.x=Math.max(0,Math.min(WORLD_W-e.w,e.x+Math.sign(d)*st));e.vx=0;e.face=Math.sign(d);const dy=T.y-e.y;if(Math.abs(dy)>4)e.y+=Math.sign(dy)*Math.min(Math.abs(dy),300*dt);e.vy=Math.min(e.vy,0)}}}
+  if(e.xhPull){const P=e.xhPull,T=P.tgt;P.t-=dt;if(!T||T.alive===false||T.koT>0||P.t<=0){e.xhPull=null}else{const d=cx(T)-cx(e),need=e.w/2+T.w/2+4;if(Math.abs(d)<=need){e.xhPull=null;e.vx=0}else{const st=Math.min(Math.abs(d)-need,640*dt);e.x=Math.max(0,Math.min(WORLD_W-e.w,e.x+Math.sign(d)*st));e.vx=0;e.face=Math.sign(d);const dy=(T.y+T.h)-(e.y+e.h);if(dy<-4){e.y+=Math.max(dy,-300*dt);e.vy=Math.min(e.vy,0)}e.y=Math.min(e.y,GROUND_Y-e.h)}}}
   // 被動：醫龍醫師（上課看電影）
   if(e.kind==='teacher'&&!e.isClone&&e.alive!==false&&!(e.koT>0)&&e.hp>0&&e.hp<e.maxHp&&(e.char.id==='xiaohui'||G.fighters.some(f=>f.char&&f.char.id==='xiaohui'&&f.team===e.team&&f.alive!==false&&!f.out&&!f.isClone))){
     if(G.t-(e.lastHurtT==null?-99:e.lastHurtT)>=3){e.xhReg=(e.xhReg||0)+dt;if(e.xhReg>=5){e.xhReg-=5;const v=Math.min(10,e.maxHp-e.hp);e.hp+=v;floatT(cx(e),e.y-6,'+'+v,'#7dff9a',8,.6,-30)}}else e.xhReg=0}}
@@ -2648,6 +2648,8 @@ function updateFighter(e,it,dt){
   const pb=e.y+e.h;e.y+=e.vy*dt;e.onGround=false;
   for(const s of S)if(ov(e,s)){if(e.vy>0){e.y=s.y-e.h;e.vy=0;e.onGround=true}else if(e.vy<0){e.y=s.y+s.h;e.vy=0}}
   if(e.vy>=0)for(const p of PLATS)if(!(e.gdive&&e.gdive.ph===1&&e.gdive.ty!=null&&p.y<e.gdive.ty-2)&&pb<=p.y+0.5&&e.y+e.h>=p.y&&e.x+e.w>p.x&&e.x<p.x+p.w){e.y=p.y-e.h;e.vy=0;e.onGround=true}
+  if(e.y+e.h>GROUND_Y+3&&!(e.koT>0)){e.y=GROUND_Y-e.h;if(e.vy>0)e.vy=0;e.onGround=true}// 安全網：不會掉到地板下面
+  if(!(e.y>-400))e.y=Math.max(-400,e.y||0);
   if(e.x<0||e.x>WORLD_W-e.w)e.x=Math.max(0,Math.min(WORLD_W-e.w,e.x));if(e.arena!=null||e.wolfA||e.caged)e.x=partyClampX(e,e.x);
   if(e.onGround&&Math.abs(e.vx)>15)e.walkT+=dt;else e.walkT=0;
   {const was=e.inWater;e.inWater=!!(G.pool&&G.pool.k>=1&&!G.pool.closing&&e.onGround&&Math.abs(e.y+e.h-GROUND_Y)<1.5);if(e.inWater&&!was&&G.t>.2)waterSplash(cx(e),GROUND_Y,1)}
