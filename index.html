@@ -1475,6 +1475,7 @@ function floatT(x,y,text,col='#fff',size=9,life=.8,vy=-40){G.floats.push({x,y,te
 function damage(src,tgt,dmg,o={}){
   if(!tgt.alive||tgt.koT>0||tgt.invT>0||tgt.admGod)return;
   if(ccPre(src,tgt,dmg,o))return;
+  if(tgt.candyShT>0)dmg*=.5;
   if(tgt.boss&&G.story){o=Object.assign({},o);if(o.kb)o.kb*=.35;if(o.up)o.up*=.4;if(o.stun)o.stun*=.4;if(o.kbT)o.kbT*=.5}
   // 廣順桌球霸體：一般攻擊打不斷（不被擊退、短暫暈眩無效、受傷 -20%），大招或累積受傷 140 才會破
   if(tgt.pp&&!tgt.boss&&!o.raw){const Q=tgt.pp;if(!Q.brk&&(o.big||(o.stun||0)>=.6||(Q.tk||0)>=90)){Q.brk=1;floatT(cx(tgt),tgt.y-24,'霸體破！','#ff6a6a',10,.9,-25)}
@@ -1486,7 +1487,7 @@ function damage(src,tgt,dmg,o={}){
   if(src.weakT>0&&!o.melee&&!o.raw)dmg*=0.39;
   if(G.pool&&!G.pool.closing&&G.pool.owner===src&&!o.raw)dmg*=1.5;
   if(!o.raw){const A=src.isClone&&src.owner?src.owner:src;let m=1;if(tgt.devalT>0)m*=1.15;
-    if(A.coupleAtk)m*=1.1;else if(A.char&&A.char.id==='cangge')m*=1.05;if(A.char&&A.char.id==='guangshun')m*=1+.1*Math.max(0,1-A.hp/A.maxHp);if(A.yzBuffT>0)m*=1.05;if(A.yzDebuffT>0)m*=.95;m*=dmgExtra(A,tgt,o);
+    if(A.coupleAtk)m*=1.1;else if(A.char&&A.char.id==='cangge')m*=1.05;if(A.char&&A.char.id==='guangshun')m*=1+.1*Math.max(0,1-A.hp/A.maxHp);if(A.yzBuffT>0)m*=1.05;if(A.yzDebuffT>0)m*=.95;if(A.candyAtkT>0)m*=1.3;m*=dmgExtra(A,tgt,o);
     if(o.melee&&A.fieldReady){m*=1.3;A.fieldReady=0;o.stun=Math.max(o.stun||0,.4);floatT(cx(tgt),tgt.y-30,'田野調查！','#8ff0c8',10,1,-20)}
     if(tgt.shaveT>0)m*=.8;if(tgt.feverT>0)m*=1.2;if(tgt.boss&&tgt.boss.weakT>0&&G.story){m*=2;o.col='#ffd23f';o.big=true}dmg*=m;dmg=chTransfer(src,tgt,dmg,o);ccPost(src,tgt,dmg,o);xhPost(src,tgt,dmg,o);
     if(tgt.shieldHp>0){const ab=Math.min(tgt.shieldHp,dmg*(src.dmgMul||1));tgt.shieldHp-=ab;dmg-=ab/(src.dmgMul||1);sfx('foamHit');
@@ -2651,7 +2652,7 @@ function updateFighter(e,it,dt){
     if(ctrl&&e.rootT>0){it={...it,mx:0,jump:false};e.vx*=Math.max(0,1-dt*12)}
     if(ctrl){
       if(e.onGround)e.jumps=2;
-      let sp=120;if(e.atkT>0)sp=e.combo===3?0:35;if(e.cast>0)sp=e.castType===4?0:40;if(G.pool&&!G.pool.closing&&G.pool.owner===e)sp*=1.5;else if(e.inWater)sp*=.7;if(e.slowT>0)sp*=.6;if(e.charmT>0)sp*=.5;if(e.char.id==='maoniang')sp*=1.12;if(e.yzBuffT>0)sp*=1.05;sp*=spdExtra(e);
+      let sp=120;if(e.atkT>0)sp=e.combo===3?0:35;if(e.cast>0)sp=e.castType===4?0:40;if(G.pool&&!G.pool.closing&&G.pool.owner===e)sp*=1.5;else if(e.inWater)sp*=.7;if(e.slowT>0)sp*=.6;if(e.charmT>0)sp*=.5;if(e.char.id==='maoniang')sp*=1.12;if(e.yzBuffT>0)sp*=1.05;if(e.candySpdT>0)sp*=1.4;sp*=spdExtra(e);
       if(e.rootT>0){}else if(!(e.atkT>0&&e.combo===3&&e.atkDur-e.atkT<.15))e.vx=it.mx*sp;else e.vx*=Math.max(0,1-dt*6);
       if(it.mx&&e.atkT<=0&&e.cast<=0)e.face=it.mx;
       if(it.jump&&e.jumps>0&&e.cast<=0){sfx(e.jumps===2?'jump':'jump2');e.vy=e.jumps===2?-360:-320;e.jumps--;e.onGround=false;if(e.jumps===0)burst(cx(e),e.y+e.h,6,['#fff','#cde'],60,.3)}
@@ -3240,7 +3241,7 @@ function render(){
   if(PL&&PL.k>0){poolR=Math.max(1,PL.k*PL.k*640);g.save();g.beginPath();g.arc(PL.ox-ox,PL.oy,poolR,0,Math.PI*2);g.clip();drawBG(g,BG.pool,ox);g.restore();
     if(PL.k<1){g.strokeStyle='#7fd3f7';g.lineWidth=2;g.beginPath();g.arc(PL.ox-ox,PL.oy,poolR,0,Math.PI*2);g.stroke()}}
   partySync();drawPartyBG(g,ox,t);
-  for(const tr of G.terrains)if(tr.kind!=='stream')drawTerrain(g,tr,ox,t);
+  for(const tr of G.terrains)if(tr.kind!=='stream')drawTerrain(g,tr,ox,t);if(G.story)drawCandies(g,ox,t);
   for(const e of G.fighters){if(e.inWater||e.alive===false)continue;g.fillStyle='rgba(0,0,0,.28)';const sy=surfaceBelow(cx(e),e.y+e.h-2);const sw=Math.max(6,14-Math.round((sy-e.y-e.h)/8));g.fillRect(Math.round(cx(e)-ox-sw/2),sy-1,sw,2)}
   const order=G.fighters.slice().sort((a,b)=>(a===G.player)-(b===G.player));
   for(const e of order){if(e.alive===false)continue;if(e.koT>0&&e.kind==='teacher'&&Math.floor(t*10)%2)continue;
@@ -4052,11 +4053,61 @@ function storyBossDown(b){const S=G.story;if(S.won)return;S.won=1;S.winT=2.6;b.k
   floatT(cx(b),b.y-20,'擊敗！','#ffd23f',18,2,-15);burst(cx(b),b.y+b.h/2,40,['#c08aff','#2a1a3a','#fff','#ffd23f'],220,.9,2);
   if(G.domain){G.domain.closing=true}for(const f of G.fighters)if(f.isClone&&f.alive){f.alive=false;burst(cx(f),f.y+17,14,['#ff9a5a','#fff'],100,.4)}
   G.fighters=G.fighters.filter(f=>f.alive!==false||!f.isClone)}
+
+// ===== 聖誕糖果（故事模式・聖誕活動期間・只有玩家貓娘撿得到，Boss 不能用）=====
+const CANDY={
+  cane:{n:'拐杖糖',d:'回復 150 血',w:20,c:'#ff4a4a'},
+  choco:{n:'巧克力',d:'攻擊力 ×1.3（8 秒）',w:15,c:'#c8864a'},
+  lolli:{n:'棒棒糖',d:'移動速度 +40%（8 秒）',w:15,c:'#ff8ac8'},
+  mint:{n:'薄荷糖',d:'技能 1～3 冷卻清空',w:12,c:'#5ee0b0'},
+  gummy:{n:'小熊軟糖',d:'受到傷害 -50%（8 秒）',w:15,c:'#5fc8ff'},
+  star:{n:'星星糖',d:'大招能量 +50%',w:13,c:'#ffd23f'},
+  ginger:{n:'薑餅人',d:'Boss 被絆倒 1.5 秒',w:10,c:'#e09a4a'}};
+function candyPick(){let tot=0;for(const k in CANDY)tot+=CANDY[k].w;let r=Math.random()*tot;for(const k in CANDY){r-=CANDY[k].w;if(r<0)return k}return 'cane'}
+function candyTick(dt){const S=G.story,p=G.player;if(!XMAS.on||!S||!p)return;
+  for(const k of['candyAtkT','candySpdT','candyShT'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);
+  if(!S.fighting||S.won||S.lost||state!=='play')return;
+  const C=S.candy||(S.candy={list:[],t:3,intro:0});
+  if(!C.intro){C.intro=1;floatT(cx(p),p.y-30,'🎅 聖誕帽加持！','#ff5a5a',11,1.8,-18);G.banner=G.banner||{text:'聖誕帽加持！撿糖果變強',t:1.6}}
+  C.t-=dt;if(C.t<=0&&C.list.length<3){C.t=5.5+Math.random()*2.5;
+    const x=Math.max(24,Math.min(WORLD_W-24,cx(p)+(Math.random()<.5?-1:1)*(50+Math.random()*170)));const fromTop=Math.random()<.4;
+    C.list.push({k:candyPick(),x,y:-16,vy:0,ty:surfaceBelow(x,fromTop?-20:GROUND_Y-30),life:14,land:0})}
+  for(const c of C.list){c.life-=dt;if(!c.land){c.vy=Math.min(260,c.vy+520*dt);c.y+=c.vy*dt;if(c.y>=c.ty-6){c.y=c.ty-6;c.land=1;burst(c.x,c.ty-2,6,['#ffffff',CANDY[c.k].c],60,.3,1)}}
+    if(p.alive!==false&&!(p.koT>0)&&Math.abs(cx(p)-c.x)<p.w/2+6&&c.y>p.y-6&&c.y<p.y+p.h+4){c.life=-1;candyEat(p,c)}}
+  C.list=C.list.filter(c=>c.life>0)}
+function candyEat(p,c){const D=CANDY[c.k],b=G.story&&G.story.boss;sfx('chime');burst(c.x,c.y,14,[D.c,'#ffffff','#ffd23f'],110,.45,2);
+  if(c.k==='cane'){const h=Math.min(150,p.maxHp-p.hp);p.hp+=h;floatT(cx(p),p.y-14,'+'+Math.round(h),'#5ee07a',11,1,-30)}
+  else if(c.k==='choco')p.candyAtkT=8;else if(c.k==='lolli')p.candySpdT=8;else if(c.k==='gummy')p.candyShT=8;
+  else if(c.k==='mint'){for(let i=1;i<4;i++)p.cd[i]=0}
+  else if(c.k==='star')p.en=Math.min(EN_MAX,(p.en||0)+EN_MAX*.5);
+  else if(c.k==='ginger'&&b&&b.alive!==false&&!(b.koT>0)){b.stun=Math.max(b.stun||0,1.5);b.atkT=0;b.cast=0;b.channel=null;b.vx=0;floatT(cx(b),b.y-24,'被薑餅人絆倒！','#e09a4a',10,1.3,-18);burst(cx(b),b.y+b.h,12,['#e09a4a','#ffffff'],90,.4,2)}
+  floatT(cx(p),p.y-28,D.n+'！'+D.d,D.c,9,1.4,-22)}
+function drawCandyIcon(g,k,x,y){x=Math.round(x);y=Math.round(y);const R=(dx,dy,w,h,c)=>{g.fillStyle=c;g.fillRect(x+dx,y+dy,w,h)},K='#14121f';
+  if(k==='cane'){R(-2,-5,6,3,K);R(2,-5,3,11,K);R(-3,-4,3,4,K);R(-1,-4,4,1,'#fff');R(3,-4,1,9,'#fff');R(-2,-3,1,2,'#ff3a3a');R(1,-4,1,1,'#ff3a3a');R(3,-2,1,1,'#ff3a3a');R(3,1,1,1,'#ff3a3a');R(3,4,1,1,'#ff3a3a')}
+  else if(k==='choco'){R(-4,-4,9,8,K);R(-3,-3,7,6,'#6a3a1e');R(-3,-3,3,3,'#8a5230');R(1,0,3,3,'#8a5230');R(-3,-3,7,1,'#a8683e')}
+  else if(k==='lolli'){R(0,1,1,5,'#fff');R(-3,-5,7,7,K);R(-2,-4,5,5,'#ff8ac8');R(-1,-3,3,3,'#fff');R(0,-2,1,1,'#ff3a8a');R(-2,-4,2,1,'#ffd23f')}
+  else if(k==='mint'){R(-4,-3,9,7,K);R(-3,-2,7,5,'#fff');R(-3,-2,2,2,'#2ac890');R(1,0,2,2,'#2ac890');R(2,-2,1,1,'#2ac890');R(-2,1,1,1,'#2ac890');R(-6,-1,2,3,K);R(5,-1,2,3,K);R(-5,0,1,1,'#2ac890');R(5,0,1,1,'#2ac890')}
+  else if(k==='gummy'){R(-3,-5,7,10,K);R(-4,-5,2,2,K);R(3,-5,2,2,K);R(-2,-4,5,8,'#5fc8ff');R(-3,-4,1,1,'#5fc8ff');R(3,-4,1,1,'#5fc8ff');R(-1,-3,1,1,K);R(1,-3,1,1,K);R(-1,-1,1,2,'#b8ecff')}
+  else if(k==='star'){R(-1,-5,3,10,K);R(-5,-1,11,3,K);R(-3,-3,7,7,K);R(0,-4,1,8,'#ffd23f');R(-4,0,9,1,'#ffd23f');R(-2,-2,5,5,'#ffd23f');R(-1,-1,1,1,'#fff6a8')}
+  else{R(-2,-6,5,5,K);R(-4,-2,9,3,K);R(-3,0,7,5,K);R(-1,-5,3,3,'#e09a4a');R(-3,-1,7,1,'#e09a4a');R(-2,0,5,4,'#e09a4a');R(-1,-4,1,1,K);R(1,-4,1,1,K);R(0,1,1,1,'#fff');R(0,3,1,1,'#ff3a3a')}}
+function drawCandies(g,ox,t){const S=G.story,p=G.player;if(!XMAS.on||!S||!p)return;
+  if(S.candy)for(const c of S.candy.list){if(c.life<3&&Math.floor(t*8)%2)continue;const bob=c.land?Math.round(Math.sin(t*4+c.x)*1.5):0;
+    g.globalAlpha=.35;g.fillStyle='#000';g.fillRect(Math.round(c.x-ox-4),c.ty-1,9,2);g.globalAlpha=1;
+    if(c.land&&Math.floor(t*3+c.x)%3===0){g.fillStyle='#fff';g.fillRect(Math.round(c.x-ox+5),Math.round(c.y-6+bob),1,1)}
+    drawCandyIcon(g,c.k,c.x-ox,c.y+bob)}
+  if(p.alive===false)return;const X=Math.round(cx(p)-ox);
+  if(p.candyShT>0&&!(p.candyShT<2&&Math.floor(t*8)%2)){g.globalAlpha=.4+.15*Math.sin(t*6);g.strokeStyle='#5fc8ff';g.lineWidth=1;g.beginPath();g.arc(X,p.y+p.h/2,p.h*.75,0,Math.PI*2);g.stroke();g.globalAlpha=1}
+  if(p.candyAtkT>0&&Math.random()<.3)G.parts.push({x:cx(p)+(Math.random()-.5)*p.w,y:p.y+Math.random()*p.h,vx:0,vy:-30,col:'#ff6a3a',life:.4,max:.4,size:2,grav:0});
+  if(p.candySpdT>0&&Math.abs(p.vx)>20&&Math.random()<.5)G.parts.push({x:cx(p)-Math.sign(p.vx)*6,y:p.y+p.h-4-Math.random()*20,vx:0,vy:0,col:'#ff8ac8',life:.3,max:.3,size:2,grav:0});
+  if(S.fighting&&Math.random()<.08)G.parts.push({x:cx(p)+(Math.random()-.5)*10,y:p.y-4,vx:(Math.random()-.5)*20,vy:-20,col:Math.random()<.5?'#ffffff':'#ffd23f',life:.6,max:.6,size:1,grav:0})}
+function drawCandyHUD(g){const p=G.player;if(!XMAS.on||!p)return;let x=8;
+  for(const[k,f]of[['choco','candyAtkT'],['lolli','candySpdT'],['gummy','candyShT']]){if(!(p[f]>0))continue;
+    g.fillStyle='#14121f';g.fillRect(x-1,39,27,14);g.fillStyle='#27306a';g.fillRect(x,40,25,12);drawCandyIcon(g,k,x+7,46);txt(g,Math.ceil(p[f])+'',x+15,42,p[f]<2&&Math.floor(G.t*6)%2?'#ff5a5a':'#ffffff',8);x+=29}}
 function storyTick(dt){const S=G.story;if(!S)return;const b=S.boss,p=G.player;
   if(S.won){S.winT-=dt;if(S.winT<=0&&!S.posted){S.posted=1;storyPost()}return}
   if(S.lost){S.loseT-=dt;if(S.loseT<=0&&!S.lshown){S.lshown=1;storyEnd(false)}return}
   if(p.out){S.lost=1;S.loseT=2;sfx('doom');return}
-  if(!S.fighting)return;const B=b.boss;
+  candyTick(dt);if(!S.fighting)return;const B=b.boss;
   for(let i=1;i<4;i++)if(b.cd[i]>0)b.cd[i]=Math.max(0,b.cd[i]-dt*((B.ph2?B.cdm+.5:B.cdm)-1));
   if(B.enR&&!(b.ultLock>0))b.en=Math.min(EN_MAX,(b.en||0)+dt*B.enR*.5*(B.ph2?1.3:1));
   if(!B.ph2&&b.hp<b.maxHp*.5){B.ph2=1;b.dmgMul*=1.15;G.banner={text:'狂暴化！',t:1.8};sfx('doom');G.shake=8;b.stun=0;b.kbT=0;
@@ -4188,7 +4239,7 @@ function drawStoryHUD(g){const S=G.story,p=G.player,b=S.boss;
       txt(g,'WARNING ・ BOSS',W/2-sl*W,y+10,'#ff5a5a',10,'center');txt(g,S.S.title,W/2+sl*W,y+24,'#ffffff',20,'center');txt(g,S.S.ch+'「'+S.S.name+'」',W/2-sl*W,y+50,'#ffcf73',9,'center');g.globalAlpha=1}
     banner2(g);return}
   meMarker(g,p,'#ffd23f');lowHpFx(g,p);
-  card(g,p,5,4,176,{col:'#f7c23a',name:p.name,tag:p.char.sub,me:true,stocks:p.stocks});
+  card(g,p,5,4,176,{col:'#f7c23a',name:p.name,tag:p.char.sub,me:true,stocks:p.stocks});drawCandyHUD(g);
   const bx=280,bw=W-bx-6;pxBox(g,bx,4,bw,32,'#2a0f2a',b.boss&&b.boss.ph2?(Math.floor(G.t*4)%2?'#ff3a5a':'#c08aff'):'#c02a4a');
   txt(g,S.S.title,bx+6,7,'#ffb0c0',8);if(S.S.id==='guoshi'&&!(b.boss&&b.boss.weakT>0))txt(g,'領域常駐・分身會出現',bx+6,27,'#ffcf73',7);if(b.boss&&b.boss.weakT>0)txt(g,'弱點出現！傷害 ×2',bx+bw-6,27,Math.floor(G.t*6)%2?'#ffd23f':'#ffffff',8,'right');if(b.boss&&b.boss.ph2)txt(g,'狂暴',bx+bw-6,7,'#ff5a7a',8,'right');
   const k=Math.max(0,b.hp/b.maxHp);if(b._tk==null||k>b._tk)b._tk=k;b._tk+= (k-b._tk)*Math.min(1,HUD2.dt*3);
@@ -4687,7 +4738,7 @@ function clientInput(){const now=performance.now();for(const k in latch)if(latch
   return d}
 // ---------- 自己角色的即時預測（不用等房主回傳就能移動） ----------
 function predictable(e){return!(e.revT>0||e.gravT>0||e.gdive||e.tdash||e.rpen||e.laughT>0||e.caged||!!rhFx()||e.stun>0||e.kbT>0||e.koT>0||e.dash||e.swimD||e.pp||e.channel||e.smash||e.foamT>0||e.rootT>0||e.jailT>0||e.pinT>0||(e.atkT>0&&e.combo===3)||(e.cast>0&&e.castType===4)||G.court||e.alive===false)}
-function predictStep(P,e,mx,jp,dt){let sp=120;if(e.atkT>0)sp=35;if(e.cast>0)sp=40;if(G.pool&&!G.pool.closing&&G.pool.owner===e)sp*=1.5;else if(e.inWater)sp*=.7;if(e.slowT>0)sp*=.6;if(e.yzBuffT>0)sp*=1.05;sp*=spdExtra(e);
+function predictStep(P,e,mx,jp,dt){let sp=120;if(e.atkT>0)sp=35;if(e.cast>0)sp=40;if(G.pool&&!G.pool.closing&&G.pool.owner===e)sp*=1.5;else if(e.inWater)sp*=.7;if(e.slowT>0)sp*=.6;if(e.yzBuffT>0)sp*=1.05;if(e.candySpdT>0)sp*=1.4;sp*=spdExtra(e);
   P.vx=mx*sp;if(P.onGround)P.jumps=2;if(jp&&P.jumps>0&&!(e.cast>0)){P.vy=P.jumps===2?-360:-320;P.jumps--;P.onGround=false}
   P.vy=Math.min(P.vy+GRAV*dt,620);const b={x:P.x,y:P.y,w:e.w,h:e.h},S=solids();
   for(const s2 of S)if(ov(b,s2)){const pl=b.x+b.w-s2.x,pr=s2.x+s2.w-b.x,pt=b.y+b.h-s2.y;if((s2.t!=null&&s2.fullH&&s2.t<.25)||pt<=Math.min(pl,pr)+1){b.y=s2.y-b.h;P.vy=Math.min(P.vy,0);P.onGround=true}else if(pl<pr)b.x=s2.x-b.w;else b.x=s2.x+s2.w}
