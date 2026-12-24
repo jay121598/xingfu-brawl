@@ -101,6 +101,25 @@ table.lb{width:100%;border-collapse:collapse;font-size:13px}table.lb th,table.lb
  .card{width:74px;padding:4px}.card canvas{width:42px;height:70px}.card b{font-size:12px;margin-top:2px}.card i{font-size:10px}
  .info{font-size:11px;line-height:1.45;padding:6px 10px;max-width:760px}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex;z-index:50}}
+
+/* ===== 聖誕活動主畫面 ===== */
+body.xmas #menu,body.xmas #tap{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px),linear-gradient(180deg,#0c2a4a 0%,#12406a 38%,#8a1622 78%,#c4202c 100%)}
+body.xmas #menu .logo,body.xmas #tap .logo{position:relative}
+body.xmas #menu .logo::before,body.xmas #tap .logo::before{content:"";position:absolute;left:-.42em;top:-.5em;width:1.15em;height:.96em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' shape-rendering='crispEdges'%3E%3Cpath fill='%2314121f' d='M3 13h17v-3h-1V8h-1V6h-2V4h-2V3H9v1H7v1H6v1H5v2H2v4h1z'/%3E%3Cpath fill='%23d6262e' d='M4 12h15v-2h-1V8h-1V7h-2V5h-2V4h-3v1H8v1H7v2H6v4z'/%3E%3Cpath fill='%239c1520' d='M6 8h1v4H6z'/%3E%3Cpath fill='%2314121f' d='M0 6h5v5H0z'/%3E%3Cpath fill='%23fff' d='M1 7h3v3H1z'/%3E%3Cpath fill='%2314121f' d='M2 12h20v6H2z'/%3E%3Cpath fill='%23fff' d='M3 13h18v3H3z'/%3E%3Cpath fill='%23d4d8e6' d='M3 16h18v1H3z'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-18deg);image-rendering:pixelated;pointer-events:none;z-index:2}
+body.xmas #menu .sub,body.xmas #tap .sub{color:#fff;text-shadow:2px 2px 0 #c4202c,3px 3px 0 #000}
+.xmsnow{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.xmlights{position:absolute;left:0;right:0;top:0;height:18px;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 12px 11px,#ff4a4a 0 4px,transparent 5px) 0 0/96px 18px repeat-x,radial-gradient(circle at 36px 13px,#ffd23f 0 4px,transparent 5px) 0 0/96px 18px repeat-x,radial-gradient(circle at 60px 11px,#5ee07a 0 4px,transparent 5px) 0 0/96px 18px repeat-x,radial-gradient(circle at 84px 13px,#5fc8ff 0 4px,transparent 5px) 0 0/96px 18px repeat-x,linear-gradient(#14121f,#14121f) 0 5px/100% 2px no-repeat;animation:xmBlink 1.2s steps(1) infinite}
+@keyframes xmBlink{50%{filter:brightness(.55) saturate(.7)}}
+body.xmas #bShop{background:#d6262e;color:#fff;box-shadow:0 5px 0 #8a1420,0 9px 0 #000;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 6px,transparent 6px 14px)}
+body.xmas #bShop small{color:#ffe9a8}
+.xmhd{grid-column:1/-1;padding:8px 10px;margin-bottom:4px;background:#8a1420;color:#fff;font-weight:900;border:2px solid #14121f;text-align:center}
+.si.xmi{background-image:linear-gradient(180deg,rgba(214,38,46,.18),transparent 60%)}
+.xmb{display:inline-block;font-style:normal;font-size:10px;padding:1px 4px;margin-right:4px;background:#d6262e;color:#fff;border-radius:2px;vertical-align:2px}
+.sw.xm{background:linear-gradient(90deg,#ff5050 0 50%,#5ee07a 50% 100%)!important}
+#shopList em.sw::before,#shopList em.sw::after{display:none}
+b.xmc{animation:xmName 1s steps(1) infinite}
+@keyframes xmName{0%{color:#ff5050}50%{color:#5ee07a}}
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -3026,7 +3045,44 @@ function drawSwimmer(g,e,ox,t){
   if(Math.random()<.5)part(cx(e)-f*(16+Math.random()*4),GROUND_Y-12,-f*30+(Math.random()-.5)*30,-40-Math.random()*50,Math.random()<.5?'#ffffff':'#cfefff',.3,1,400);
   if(e.name){g.font='8px '+FONT;g.textAlign='center';g.textBaseline='bottom';g.fillStyle='#000';g.fillText(e.name,X+1,sy-12);g.fillStyle=nameCol(e,t);g.fillText(e.name,X,sy-13);if(e.ttl)drawTitleTag(g,e.ttl,X,sy-22)}
 }
-function drawTeacher(g,e,ox,t){
+// 聖誕帽：每個角色先畫一次站姿，找出頭頂位置，之後帽子就戴在那裡
+const HAT_PROBE={};
+function xmasSnowInit(){const cv=document.createElement('canvas');cv.className='xmsnow';const lt=document.createElement('div');lt.className='xmlights';const g=cv.getContext('2d');let F=[],raf=0,last=0,W0=0,H0=0;
+  const host=()=>['menu','tap'].map(id=>document.getElementById(id)).find(el=>el&&el.classList.contains('show'));
+  const reset=()=>{const d=Math.min(2,window.devicePixelRatio||1);W0=cv.clientWidth;H0=cv.clientHeight;cv.width=Math.max(1,W0*d|0);cv.height=Math.max(1,H0*d|0);g.setTransform(d,0,0,d,0,0);
+    const n=Math.round(Math.min(110,W0*H0/7000));F=[];for(let i=0;i<n;i++)F.push({x:Math.random()*W0,y:Math.random()*H0,r:1+Math.random()*2.2,v:18+Math.random()*34,p:Math.random()*6.3})};
+  const frame=now=>{const h=host();if(!h){raf=0;return}if(cv.parentNode!==h){h.insertBefore(lt,h.firstChild);h.insertBefore(cv,h.firstChild);reset()}
+    if(cv.clientWidth!==W0||cv.clientHeight!==H0)reset();const dt=Math.min(.05,(now-last)/1000||0);last=now;g.clearRect(0,0,W0,H0);
+    // 地上的積雪
+    g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.moveTo(0,H0);for(let x=0;x<=W0+20;x+=20)g.lineTo(x,H0-10-Math.sin(x*.05)*4-Math.sin(x*.013)*3);g.lineTo(W0,H0);g.fill();
+    g.fillStyle='#fff';for(const f of F){f.y+=f.v*dt;f.x+=Math.sin(now/900+f.p)*12*dt;if(f.y>H0+4){f.y=-4;f.x=Math.random()*W0}g.globalAlpha=.55+f.r/6;g.fillRect(Math.round(f.x),Math.round(f.y),Math.ceil(f.r),Math.ceil(f.r))}g.globalAlpha=1;
+    raf=requestAnimationFrame(frame)};
+  setInterval(()=>{if(!raf&&host())raf=requestAnimationFrame(frame)},400)}
+function hatProbe(e){const key=e.char.id+(e.wolfA?'_w':'');if(key in HAT_PROBE)return HAT_PROBE[key];HAT_PROBE[key]=null;
+  try{const[cv,g]=mk(96,110);const f=baseBody({kind:'teacher',char:e.char,name:'',x:41,y:96-34,w:14,h:34,pal:e.char.pal,face:1,onGround:true,wolfA:e.wolfA});f._noHat=1;
+    drawTeacher(g,f,0,0);const d=g.getImageData(0,0,96,110).data,X=48,by=96,A=(x,y)=>d[(y*96+x)*4+3]>40;let top=-1;
+    for(let y=0;y<by&&top<0;y++)for(let x=X-4;x<=X+4;x++)if(A(x,y)){top=y;break}
+    if(top<0)return null;let l=X,r=X;const ry=Math.min(by-1,top+3);while(l>X-12&&A(l-1,ry))l--;while(r<X+12&&A(r+1,ry))r++;
+    return HAT_PROBE[key]={dy:top-by,cx:Math.round((l+r)/2)-X,hw:r-l+1}}catch(_){return null}}
+function drawXmasHat(g,e,ox,t){const P=hatProbe(e);if(!P)return;const f=e.face,X=Math.round(e.x+e.w/2-ox)+(f>0?P.cx:-P.cx),by=Math.round(e.y+e.h);
+  const moving=e.onGround&&Math.abs(e.vx)>15,air=!e.onGround,wf=moving?Math.floor((e.walkT||0)*12)%4:0;
+  const u=moving&&!(e.atkT>0)&&!(e.cast>0)?(wf%2===0?1:0):(!moving&&!air&&!(e.atkT>0)&&!(e.cast>0)&&Math.floor(t*2.2)%2)?1:0;
+  const Y=by+P.dy+u+2,wb=Math.max(6,Math.min(9,Math.round(P.hw/2)+1));
+  const R=(dx,dy,w,h,c)=>{g.fillStyle=c;g.fillRect(f>0?X+dx:X-dx-w,Y+dy,w,h)};
+  const RED='#d6262e',RD='#9c1520',RL='#ff5a5a',WH='#ffffff',WG='#d4d8e6',K='#14121f';
+  const sway=Math.round(Math.sin(t*4+(e.id||0))*1)+(moving?-1:0)+(air?1:0);
+  // 帽身（往後垂）
+  const rows=[[-wb+1,wb-2],[-wb+1,wb-3],[-wb+1,wb-4],[-wb+1,wb-6],[-wb,wb-8],[-wb-1,-2],[-wb-3,-wb+1]];
+  for(let i=0;i<rows.length;i++){const[a,b]=rows[i],dy=-1-i,sh=i>=4?sway:0;if(b<a)continue;R(a+sh-1,dy,b-a+3,1,K);}
+  for(let i=0;i<rows.length;i++){const[a,b]=rows[i],dy=-1-i,sh=i>=4?sway:0;if(b<a)continue;R(a+sh,dy,b-a+1,1,RED);R(a+sh,dy,1,1,RD);if(i<4)R(b+sh,dy,1,1,RL)}
+  // 毛球
+  const px=-wb-6+sway,py=-8;R(px-1,py-1,5,5,K);R(px,py,3,3,WH);R(px,py+2,3,1,WG);
+  // 白色帽緣
+  R(-wb-1,-1,wb*2+3,4,K);R(-wb,0,wb*2+1,2,WH);R(-wb,1,wb*2+1,1,WG);R(-wb+2,0,1,1,WG);R(wb-3,0,1,1,WG)}
+let _hatD=0;
+function drawTeacher(g,e,ox,t){_hatD++;try{drawTeacher1(g,e,ox,t)}finally{_hatD--}
+  if(XMAS.on&&_hatD===0&&!e._noHat&&!e.swimPose&&e.char){try{drawXmasHat(g,e,ox,t)}catch(_){}}}
+function drawTeacher1(g,e,ox,t){
   if(e.char.id==='guangshun')return drawGS(g,e,ox,t);
   if(e.char.id==='xiaojie')return drawXJ(g,e,ox,t);
   if(e.wolfA)return drawWolfMan(g,e,ox,t);
@@ -4904,7 +4960,7 @@ function censor(s){
   if(!hit)return s;let out='';for(let k=0;k<s.length;k++)out+=mask[k]?'＊':s[k];return out}
 
 function chatRender(){const html=CHAT.list.length?CHAT.list.map(m=>m.kind==='bc'?'<div class="cm bc"><b>📢 全服廣播</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>':
-    '<div class="cm'+(chatMine(m)?' me':'')+(m.uid?'':' gs')+'">'+(m.title?'<em class="ct">「'+esc(m.title)+'」</em>':'')+'<b'+(m.ncol?(ncolOf(m.ncol)==='rainbow'?' class="rb"':' style="color:'+esc(ncolOf(m.ncol)||'')+'"'):'')+'>'+esc(m.name)+'</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>').join(''):'<div class="empty">還沒有人說話，來打聲招呼吧！</div>';const html2=CHAT.err?'<div class="cm bc"><b>⚠️</b><span>'+esc(CHAT.err)+'</span></div>'+html:html;
+    '<div class="cm'+(chatMine(m)?' me':'')+(m.uid?'':' gs')+'">'+(m.title?'<em class="ct">「'+esc(m.title)+'」</em>':'')+'<b'+(m.ncol?(ncolOf(m.ncol)==='rainbow'?' class="rb"':ncolOf(m.ncol)==='xmas'?' class="xmc"':' style="color:'+esc(ncolOf(m.ncol)||'')+'"'):'')+'>'+esc(m.name)+'</b><span>'+esc(m.msg)+'</span><i>'+chatTime(m.created_at)+'</i></div>').join(''):'<div class="empty">還沒有人說話，來打聲招呼吧！</div>';const html2=CHAT.err?'<div class="cm bc"><b>⚠️</b><span>'+esc(CHAT.err)+'</span></div>'+html:html;
   for(const box of[$('#chatList'),$('#dockList')]){if(!box)continue;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40||!box.dataset.init;box.innerHTML=html2;if(atBottom||CHAT.forceDown){box.scrollTop=box.scrollHeight;if(box.clientHeight>0)box.dataset.init=1}
     if(!box._ro&&window.ResizeObserver){box._ro=new ResizeObserver(()=>{const h=box.clientHeight;if(h>0&&!(box._lh>0)){box.scrollTop=box.scrollHeight;box.dataset.init=1}box._lh=h});box._ro.observe(box)}}CHAT.forceDown=false;
   $('#chatMe').textContent='你的名字：'+chatName();
@@ -4987,7 +5043,18 @@ function trackVisit(){try{if(sessionStorage.getItem('xfb_vis'))return;sessionSto
 setTimeout(trackVisit,1500);
 // ---------- 金幣商店（造型／大招特效／稱號與名字顏色／勝利動作） ----------
 const SHOP_DEMO=false;
+// ===== 聖誕活動（台灣時間 12/20～1/1；網址加 ?xmas=1 / ?xmas=0 可強制開關測試）=====
+const XMAS_START=Date.parse('2026-12-20T00:00:00+08:00'),XMAS_END=Date.parse('2027-01-02T00:00:00+08:00');
+const XMAS={on:(()=>{try{const q=new URLSearchParams(location.search).get('xmas');if(q==='1')return true;if(q==='0')return false}catch(_){}const n=Date.now();return n>=XMAS_START&&n<XMAS_END})()};
+if(XMAS.on)document.body.classList.add('xmas');
 const SHOP_ITEMS=[
+  {id:'skin:xmas',cat:'skin',xmas:1,name:'聖誕老公公',price:200,desc:'全身換成紅白聖誕配色'},
+  {id:'skin:elf',cat:'skin',xmas:1,name:'聖誕小精靈',price:150,desc:'綠油油的小精靈配色'},
+  {id:'fx:snow',cat:'fx',xmas:1,name:'聖誕雪夜',price:200,desc:'放大招時下雪，天上還會掉禮物'},
+  {id:'title:聖誕老人',cat:'title',xmas:1,name:'聖誕老人',price:100},
+  {id:'title:麋鹿魯道夫',cat:'title',xmas:1,name:'麋鹿魯道夫',price:100},
+  {id:'ncol:xmas',cat:'ncol',xmas:1,name:'聖誕紅綠',price:150,col:'xmas'},
+  {id:'emote:gift',cat:'emote',xmas:1,name:'送你禮物',price:150,desc:'勝利時捧出禮物盒：聖誕快樂！'},
   {id:'skin:gold',cat:'skin',name:'金色傳說',price:300,desc:'全身衣服變成閃亮的金色'},
   {id:'skin:ice',cat:'skin',name:'冰霜',price:150,desc:'冰藍色系，看起來很冷靜'},
   {id:'skin:shadow',cat:'skin',name:'暗影',price:150,desc:'深紫色，像被黑霧附身'},
@@ -5023,13 +5090,13 @@ function myCos(){const q=COS.eq||{},ok=k=>q[k]&&COS.owned.has(k+':'+q[k])?q[k]:n
 function itemById(id){return SHOP_ITEMS.find(i=>i.id===id)}
 function ncolOf(id){const it=itemById('ncol:'+id);return it?it.col:null}
 // 造型調色
-const SKIN_RAMP={gold:['#3a2600','#8a6410','#d4a51c','#ffd84a','#fff2a8'],ice:['#0f2a44','#2a6a9a','#58b4e0','#a8e4ff','#eafaff'],shadow:['#120a1c','#2a1640','#4a2a6e','#7a4aa8','#b48ae0'],sakura:['#5a1a34','#a83a6a','#e66a9a','#ffa8c8','#ffe4ee']};
+const SKIN_RAMP={xmas:['#3a0810','#8e1420','#d6262e','#ff7a7a','#ffffff'],elf:['#0a2814','#17602e','#2a9a46','#74d884','#e4ffe4'],gold:['#3a2600','#8a6410','#d4a51c','#ffd84a','#fff2a8'],ice:['#0f2a44','#2a6a9a','#58b4e0','#a8e4ff','#eafaff'],shadow:['#120a1c','#2a1640','#4a2a6e','#7a4aa8','#b48ae0'],sakura:['#5a1a34','#a83a6a','#e66a9a','#ffa8c8','#ffe4ee']};
 function skinPal(c,st){if(!st||!SKIN_RAMP[st]||!c)return c&&c.pal;c._sk=c._sk||{};if(c._sk[st])return c._sk[st];const R=SKIN_RAMP[st],o={};
   for(const k in c.pal){const v=c.pal[k];if(/skin|eye|mouth|teeth|lens|hair|blush/i.test(k)||typeof v!=='string'||v[0]!=='#'||v.length<7){o[k]=v;continue}
     const r=parseInt(v.slice(1,3),16),g=parseInt(v.slice(3,5),16),b=parseInt(v.slice(5,7),16),L=(.3*r+.59*g+.11*b)/255;o[k]=R[Math.max(0,Math.min(4,Math.round(L*4.6)))]}
   return c._sk[st]=o}
 function applyCos(f,c){if(!f||!c)return;f.skin=c.skin||null;f.ttl=c.title||null;f.ncol=c.ncol||null;f.ufxId=c.fx||null;f.emoId=c.emote||null;if(f.skin&&f.char)f.pal=skinPal(f.char,f.skin)}
-function nameCol(e,t){if(e&&e.ncol){const c=ncolOf(e.ncol);if(c==='rainbow')return 'hsl('+Math.floor((t||0)*160%360)+',100%,65%)';if(c)return c}return e===(G&&G.player)?'#ffd23f':'#fff'}
+function nameCol(e,t){if(e&&e.ncol){const c=ncolOf(e.ncol);if(c==='rainbow')return 'hsl('+Math.floor((t||0)*160%360)+',100%,65%)';if(c==='xmas')return Math.floor((t||0)*3)%2?'#ff5050':'#5ee07a';if(c)return c}return e===(G&&G.player)?'#ffd23f':'#fff'}
 function drawTitleTag(g,ttl,X,y){g.font='7px '+FONT;g.textAlign='center';g.textBaseline='bottom';const s='「'+ttl+'」';g.fillStyle='#000';g.fillText(s,X+1,y+1);g.fillStyle='#ffcf73';g.fillText(s,X,y)}
 // 大招特效（由計時器決定畫面，連線時每台手機畫出來都一樣）
 function drawUltFx(g,e,ox,t){if(!(e.ufxT>0)||!e.ufxId)return;const k=1-e.ufxT/1.8,X=Math.round(cx(e)-ox),Y=Math.round(e.y),id=e.ufxId;g.save();
@@ -5039,22 +5106,26 @@ function drawUltFx(g,e,ox,t){if(!(e.ufxT>0)||!e.ufxId)return;const k=1-e.ufxT/1.
       if(q<.35){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,W,H)}let x=X+((s0*97)%30-15),y=0;g.fillStyle='#fff6a0';
       while(y<Y){const nx=x+((y*13+s0*50)%17-8),ny=y+10;for(let i=0;i<=10;i++){g.fillRect(Math.round(x+(nx-x)*i/10)-1,Math.round(y+i),3,1)}x=nx;y=ny}
       g.fillStyle='#ffffff';g.fillRect(X-6,Y-4,12,4)}}
+  else if(id==='snow'){for(let i=0;i<34;i++){const sd=(i*73%97)/97,px=X+(sd*220-110)+Math.sin(k*5+i)*10,py=-10+((k*1.8*(34+sd*30)+i*31)%(GROUND_Y+20));g.globalAlpha=Math.min(1,(1-k)*2.5);g.fillStyle='#ffffff';const z=i%4?1:2;g.fillRect(Math.round(px),Math.round(py),z,z);if(z>1){g.fillRect(Math.round(px)-1,Math.round(py)+.5|0,4,1)}}
+    const GC=[['#d6262e','#ffd23f'],['#2a9a46','#ff5050'],['#3a6ad8','#ffffff']];for(let b=0;b<3;b++){const st=b*.25,q=Math.min(1,Math.max(0,(k*1.8-st)/.6));if(k*1.8<st)continue;const gx=X+[-26,0,26][b],gy=Math.round(-14+q*q*(Y+20));
+      g.globalAlpha=Math.min(1,(1-k)*3);g.fillStyle='#14121f';g.fillRect(gx-5,gy-1,10,9);g.fillStyle=GC[b][0];g.fillRect(gx-4,gy,8,7);g.fillStyle=GC[b][1];g.fillRect(gx-1,gy,2,7);g.fillRect(gx-4,gy+2,8,2);g.fillRect(gx-3,gy-2,2,2);g.fillRect(gx+1,gy-2,2,2)}}
   else if(id==='petal'||id==='coin'){const n=id==='petal'?26:22;for(let i=0;i<n;i++){const sd=(i*73%97)/97,px=X+(sd*180-90)+Math.sin(k*6+i)*8,py=-10+((k*1.8*(60+sd*50)+i*29)%(GROUND_Y+20));
       g.globalAlpha=Math.min(1,(1-k)*2.5);if(id==='petal'){g.fillStyle=i%3?'#ffb0cc':'#ffe4ee';g.fillRect(Math.round(px),Math.round(py),3,2);g.fillRect(Math.round(px)+1,Math.round(py)+2,1,1)}
       else{const w=Math.max(1,Math.round(Math.abs(Math.cos(k*12+i))*4));g.fillStyle='#c8962a';g.fillRect(Math.round(px)-(w>>1),Math.round(py),w,5);g.fillStyle='#ffd84a';g.fillRect(Math.round(px)-(w>>1),Math.round(py),Math.max(1,w-1),4)}}}
   g.restore()}
 // 勝利動作
-function emoteText(id,t){const k=t*6;return id==='67'?[Math.floor(k)%2?'6～':'7～','#c02a6a']:id==='thumb'?['讚啦！','#2a6a2a']:id==='dance'?['♪ ～ ♫','#7a3aa8']:id==='taunt'?['就這？','#c02a2a']:null}
+function emoteText(id,t){const k=t*6;return id==='67'?[Math.floor(k)%2?'6～':'7～','#c02a6a']:id==='thumb'?['讚啦！','#2a6a2a']:id==='dance'?['♪ ～ ♫','#7a3aa8']:id==='taunt'?['就這？','#c02a2a']:id==='gift'?['聖誕快樂！','#c0262e']:null}
 function drawEmote(g,e,ox,t,noTxt){if(!(e.emoT>0)||!e.emoId)return;const X=Math.round(cx(e)-ox),top=Math.round(e.y)-(e.name?22:12)-(e.ttl?9:0),id=e.emoId,k=t*6;
   const bub=(txt0,col)=>{if(noTxt)return;g.font='9px '+FONT;const w=Math.ceil(g.measureText(txt0).width)+10;g.fillStyle='#14121f';g.fillRect(X-w/2-1,top-15,w+2,14);g.fillStyle='#fff';g.fillRect(X-w/2,top-14,w,12);g.fillRect(X-2,top-2,4,2);g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt0,X,top-8)};
   if(id==='67'){const up=Math.floor(k)%2;g.fillStyle=(e.pal&&e.pal.skin)||'#e8b58b';g.fillRect(X-12,Math.round(e.y)+8-(up?6:0),4,4);g.fillRect(X+8,Math.round(e.y)+8-(up?0:6),4,4);bub(up?'6～':'7～','#c02a6a')}
   else if(id==='thumb'){const y=top-26+Math.round(Math.sin(t*8)*2);g.fillStyle='#14121f';g.fillRect(X-7,y,14,12);g.fillStyle='#f2c49a';g.fillRect(X-6,y+4,9,7);g.fillRect(X-3,y+1,3,4);g.fillStyle='#3a6ad8';g.fillRect(X+3,y+4,3,7);bub('讚啦！','#2a6a2a')}
   else if(id==='dance'){bub('♪ ～ ♫','#7a3aa8')}
-  else if(id==='taunt'){bub('就這？','#c02a2a')}}
+  else if(id==='taunt'){bub('就這？','#c02a2a')}
+  else if(id==='gift'){const y=top-26+Math.round(Math.abs(Math.sin(t*5))*-4);g.fillStyle='#14121f';g.fillRect(X-7,y-3,14,14);g.fillStyle='#d6262e';g.fillRect(X-6,y,12,10);g.fillStyle='#ffd23f';g.fillRect(X-1,y,2,10);g.fillRect(X-6,y+3,12,2);g.fillRect(X-4,y-2,3,2);g.fillRect(X+1,y-2,3,2);if(Math.floor(t*6)%2){g.fillStyle='#fff';g.fillRect(X+7,y-4,1,1);g.fillRect(X-9,y+2,1,1)}bub('聖誕快樂！','#c0262e')}}
 // ---------- 商店畫面 ----------
 const SHOP={cat:'skin',ci:1,fxT:0,emoT:0,raf:0};
 function shopOpen(){if(!SHOP_DEMO&&!ME){toast('登入後才能使用商店');openLogin&&openLogin();return}
-  if(!SHOP_DEMO&&ME)COS.coins=ME.coins;SHOP.ci=Math.max(0,CHARS.findIndex((c,i)=>i===selOK()));show('shop');shopRender();cancelAnimationFrame(SHOP.raf);let last=performance.now();
+  if(!SHOP_DEMO&&ME)COS.coins=ME.coins;SHOP.ci=Math.max(0,CHARS.findIndex((c,i)=>i===selOK()));if(XMAS.on&&!SHOP.xmSeen){SHOP.xmSeen=1;SHOP.cat='xmas'}show('shop');shopRender();cancelAnimationFrame(SHOP.raf);let last=performance.now();
   const loop=now=>{if(!$('#shop').classList.contains('show'))return;const dt=Math.min(.05,(now-last)/1000);last=now;SHOP.fxT=Math.max(0,SHOP.fxT-dt);SHOP.emoT=Math.max(0,SHOP.emoT-dt);shopStage(now/1000);SHOP.raf=requestAnimationFrame(loop)};SHOP.raf=requestAnimationFrame(loop)}
 function shopStage(t){const cv=$('#shopCv'),rc=cv.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1),BW=Math.max(140,Math.round(rc.width*dpr)),BH=Math.max(102,Math.round(rc.height*dpr));
   if(cv.width!==BW||cv.height!==BH){cv.width=BW;cv.height=BH}
@@ -5074,15 +5145,16 @@ function shopStage(t){const cv=$('#shopCv'),rc=cv.getBoundingClientRect(),dpr=Ma
   T(c.name,4*k,13*k,'#ffd23f',8,'left')}
 function shopPreviewCos(){const c=myCos();if(SHOP.try){const[cat,v]=SHOP.try.split(':');c[cat==='ncol'?'ncol':cat]=v}return c}
 function shopRender(){$('#shopCoins').textContent=COS.coins;
-  $('#shopTabs').innerHTML=SHOP_CATS.map(([k,n])=>'<button class="chip'+(SHOP.cat===k?' on':'')+'" data-c="'+k+'">'+n+'</button>').join('');
+  const CATS=XMAS.on?[['xmas','🎄 聖誕限定']].concat(SHOP_CATS):SHOP_CATS;if(!XMAS.on&&SHOP.cat==='xmas')SHOP.cat='skin';
+  $('#shopTabs').innerHTML=CATS.map(([k,n])=>'<button class="chip'+(SHOP.cat===k?' on':'')+'" data-c="'+k+'">'+n+'</button>').join('');
   const eq=COS.eq||{};
-  $('#shopList').innerHTML=SHOP_ITEMS.filter(i=>i.cat===SHOP.cat).map(i=>{const own=COS.owned.has(i.id),v=i.id.split(':').slice(1).join(':'),on=own&&eq[i.cat]===v;
-    const sw=i.cat==='ncol'?'<em class="sw'+(i.col==='rainbow'?' rb':'')+'" style="background:'+(i.col==='rainbow'?'':i.col)+'"></em>':i.cat==='title'?'<em class="tt">「'+esc(i.name)+'」</em>':'';
-    return '<div class="si'+(on?' on':'')+(own?' own':'')+'" data-id="'+esc(i.id)+'">'+sw+'<b>'+esc(i.name)+'</b>'+(i.desc?'<span>'+esc(i.desc)+'</span>':'')+
-      '<div class="sb"><button class="chip try" data-a="try">試看</button>'+(own?'<button class="chip '+(on?'':'on')+'" data-a="eq">'+(on?'卸下':'裝備')+'</button>':'<button class="chip buy" data-a="buy">🪙 '+i.price+'</button>')+'</div></div>'}).join('');
+  $('#shopList').innerHTML=(SHOP.cat==='xmas'?'<div class="xmhd">🎅 聖誕限定商店・只賣到 1/1，買了永久保留！</div>':'')+SHOP_ITEMS.filter(i=>SHOP.cat==='xmas'?i.xmas:(i.cat===SHOP.cat&&(!i.xmas||COS.owned.has(i.id)))).map(i=>{const own=COS.owned.has(i.id),v=i.id.split(':').slice(1).join(':'),on=own&&eq[i.cat]===v;
+    const sw=i.cat==='ncol'?'<em class="sw'+(i.col==='rainbow'?' rb':i.col==='xmas'?' xm':'')+'" style="background:'+(i.col==='rainbow'||i.col==='xmas'?'':i.col)+'"></em>':i.cat==='title'?'<em class="tt">「'+esc(i.name)+'」</em>':'';
+    return '<div class="si'+(on?' on':'')+(own?' own':'')+(i.xmas?' xmi':'')+'" data-id="'+esc(i.id)+'">'+sw+'<b>'+(i.xmas?'<i class="xmb">聖誕</i>':'')+esc(i.name)+'</b>'+(i.desc?'<span>'+esc(i.desc)+'</span>':'')+
+      '<div class="sb"><button class="chip try" data-a="try">試看</button>'+(own?'<button class="chip '+(on?'':'on')+'" data-a="eq">'+(on?'卸下':'裝備')+'</button>':(i.xmas&&!XMAS.on)?'<button class="chip" disabled>已結束</button>':'<button class="chip buy" data-a="buy">🪙 '+i.price+'</button>')+'</div></div>'}).join('');
   $('#shopCats').textContent='';$('#shopHint').textContent=SHOP_DEMO?'預覽版：送你 800 枚測試金幣':'金幣靠連線對戰贏得（每勝 +5）'}
 function shopTry(id){const it=itemById(id);SHOP.try=id;if(it.cat==='fx')SHOP.fxT=1.8;if(it.cat==='emote')SHOP.emoT=2.4;clearTimeout(SHOP.tt);SHOP.tt=setTimeout(()=>{SHOP.try=null},it.cat==='fx'||it.cat==='emote'?2400:3500)}
-async function shopBuy(id){const it=itemById(id);if(!it||COS.owned.has(id))return;if(COS.coins<it.price){toast('金幣不夠（還差 '+(it.price-COS.coins)+'）');sfx('ui');return}
+async function shopBuy(id){const it=itemById(id);if(!it||COS.owned.has(id))return;if(it.xmas&&!XMAS.on){toast('聖誕活動已經結束囉');return}if(COS.coins<it.price){toast('金幣不夠（還差 '+(it.price-COS.coins)+'）');sfx('ui');return}
   if(SHOP_DEMO){COS.coins-=it.price;COS.owned.add(id);cosSaveDemo()}
   else{try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_buy',{p_item:id});if(error)throw error;COS.coins=data;ME.coins=data;COS.owned.add(id);updAcct()}catch(e){toast('購買失敗：'+((e&&e.message)||''));return}}
   sfx('bell');toast('買到了「'+it.name+'」！');await shopEquip(id,true);shopRender()}
@@ -5096,7 +5168,8 @@ $('#shopList').addEventListener('click',e=>{const b=e.target.closest('[data-a]')
 $('#shopPrev').onclick=()=>{sfx('ui');do{SHOP.ci=(SHOP.ci-1+CHARS.length)%CHARS.length}while(!unlocked(CHARS[SHOP.ci]))};
 $('#shopNext').onclick=()=>{sfx('ui');do{SHOP.ci=(SHOP.ci+1)%CHARS.length}while(!unlocked(CHARS[SHOP.ci]))};
 $('#shopUlt').onclick=()=>{sfx('cutIn');SHOP.fxT=1.8};$('#shopEmo').onclick=()=>{sfx('ui');SHOP.emoT=2.4};
-$('#bShop').onclick=()=>{sfx('ui');shopOpen()};const SHOP_ON=true;if(!SHOP_ON&&!SHOP_DEMO)$('#bShop').style.display='none';$('#bShopBack').onclick=()=>{sfx('ui');show('menu')};
+$('#bShop').onclick=()=>{sfx('ui');shopOpen()};
+if(XMAS.on){document.querySelectorAll('#menu .sub,#tap .sub').forEach(el=>el.textContent='✦ MERRY CHRISTMAS ✦');const sm=$('#bShop small');if(sm)sm.textContent='🎄 聖誕限定開賣中！';xmasSnowInit()}const SHOP_ON=true;if(!SHOP_ON&&!SHOP_DEMO)$('#bShop').style.display='none';$('#bShopBack').onclick=()=>{sfx('ui');show('menu')};
 
 function adRenderList(){const q=$('#adSearch').value.trim().toLowerCase(),on=new Set(PRES.list.filter(m=>m.uid).map(m=>m.uid));
   const rows=AD.list.filter(u=>!q||u.username.toLowerCase().includes(q));
