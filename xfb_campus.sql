@@ -76,6 +76,29 @@ end $$;
 revoke all on function public.xfb_story_start(text), public.xfb_story_clear(text) from public, anon;
 grant execute on function public.xfb_story_start(text), public.xfb_story_clear(text) to authenticated;
 
+-- 打輸：這一章還沒第一次過關的人，每場拿 5 金幣（過關後打輸就沒有）
+create or replace function public.xfb_story_fail(p_ch text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_user uuid := auth.uid(); v_no int := public.xfb_story_no(p_ch); v_run public.xfb_story_run; v_un text[]; v_coin int; v_got int := 0;
+begin
+  if v_user is null then raise exception 'not signed in'; end if;
+  if v_no is null then raise exception 'bad chapter'; end if;
+  select unlocks, coins into v_un, v_coin from public.xfb_profiles where id = v_user for update;
+  delete from public.xfb_story_run where user_id = v_user and ch = p_ch returning * into v_run;
+  if not found then raise exception 'no run'; end if;
+  if v_run.started_at > now() - interval '15 seconds' then raise exception 'too fast'; end if;
+  if v_run.started_at < now() - interval '2 hours' then raise exception 'run expired'; end if;
+  if v_no > 1 and not exists (select 1 from public.xfb_story s where s.user_id = v_user and public.xfb_story_no(s.ch) = v_no - 1)
+     and not exists (select 1 from unnest(v_un) u where public.xfb_story_no(u) = v_no - 1) then raise exception 'chapter locked'; end if;
+  if not (p_ch = any(coalesce(v_un, '{}'))) and not exists (select 1 from public.xfb_story s where s.user_id = v_user and s.ch = p_ch) then
+    v_got := 5;
+    update public.xfb_profiles set coins = coins + 5 where id = v_user returning coins into v_coin;
+  end if;
+  return jsonb_build_object('got', v_got, 'coins', v_coin);
+end $$;
+revoke all on function public.xfb_story_fail(text) from public, anon;
+grant execute on function public.xfb_story_fail(text) to authenticated;
+
 -- ============================================================
 -- 二、興附校園（小鎮）
 -- 價格、時間、骰子、午夜小販庫存全部由伺服器決定；手機只回報「做了什麼」

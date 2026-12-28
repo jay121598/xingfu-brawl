@@ -4042,6 +4042,11 @@ async function storyReward(S){if(S.paid)return null;S.paid=1;const k=skey(S.S);
   if(LOCAL){const us=lsGet('xfb_local_users',{}),u=ME&&us[ME.name];if(!u)return null;const m=u.story||(u.story={});m[k]=(m[k]||0)+1;const got=m[k]===1?30:5;u.coins+=got;lsSet('xfb_local_users',us);ME.coins=u.coins;return{got,first:m[k]===1}}
   if(!ME||!await S.run)return null;const uid=ME.uid;
   try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_story_clear',{p_ch:k});if(error||!data)return null;if(ME&&ME.uid===uid&&typeof data.coins==='number')ME.coins=data.coins;return data}catch(_){return null}}
+// 還沒第一次過關的章節，打輸也有 5 金幣
+async function storyLose(S){if(S.paid)return null;S.paid=1;const k=skey(S.S);if(UNL.set.has(k))return null;
+  if(LOCAL){const us=lsGet('xfb_local_users',{}),u=ME&&us[ME.name];if(!u)return null;u.coins+=5;lsSet('xfb_local_users',us);ME.coins=u.coins;return{got:5}}
+  if(!ME||!await S.run)return null;const uid=ME.uid;
+  try{const sb=await sbInit();const{data,error}=await sb.rpc('xfb_story_fail',{p_ch:k});if(error||!data)return null;if(ME&&ME.uid===uid&&typeof data.coins==='number')ME.coins=data.coins;return data}catch(_){return null}}
 function storyFight(){const S=G.story,C=S.S,b=S.boss,p=G.player;S.fighting=1;storyRunStart(S);S.lift=0;state='play';$('#dlg').style.display='none';
   b.boss={ph2:0,cdm:C.cdm,enR:C.enR,fog:6,cl:4,echo:[],wk:12,weakT:0};b.maxHp=b.hp=C.hp;b.dmgMul=C.dm;b.name='';b.en=0;b.x=Math.max(b.x,cx(p)+150);fixOverlap(b);
   initPassives();setBtnLabels(p.char);$('#ctrl').classList.add('show');last=performance.now();acc=0;playMusic(C.song);
@@ -4212,7 +4217,8 @@ function storyClear(st){const S=G.story,id=S.S.id,ci=S.ci,c=CHARS.find(x=>x.id==
   $('#bSeNext').style.display=ci+1<STORY.length?'':'none';$('#bSeNext').textContent='下一章';$('#bSeNext').onclick=()=>storyStart(ci+1);
   show('stEnd');if(fresh)sfx('bell')}
 function storyEnd(win){const S=G.story,ci=S.ci;SC=null;state='over';$('#dlg').style.display='none';$('#ctrl').classList.remove('show');playMusic('menu');
-  $('#seT').textContent='貓娘倒下了…';$('#seI').innerHTML=S.S.ch+'「'+S.S.name+'」挑戰失敗<br>再試一次吧！提示：躲開地上的黑霧標記，大招能量滿了就放「喵星大軍」。';
+  $('#seT').textContent='貓娘倒下了…';$('#seI').innerHTML=S.S.ch+'「'+S.S.name+'」挑戰失敗<br>再試一次吧！提示：躲開地上的黑霧標記，大招能量滿了就放「喵星大軍」。<div id="seCoin" style="margin-top:8px;color:#ffd23f"></div>';
+  if(!win)storyLose(S).then(d=>{const e=$('#seCoin');if(G.story!==S||!e||!d||!d.got)return;e.textContent='◎ ＋'+d.got+'　再接再厲！';sfx('bell');updAcct()});
   $('#seC').style.display='none';$('#bSeNext').style.display='';$('#bSeNext').textContent='重新挑戰';$('#bSeNext').onclick=()=>storyStart(ci);show('stEnd')}
 
 // ---------- 繪圖 ----------
@@ -4279,7 +4285,7 @@ function buildStory(){const box=$('#chList');box.innerHTML='';chsDrag(box);const
   const i=buildStory.sel,S=STORY[i],open=chapterOpen(i),done=UNL.set.has(skey(S)),c=CHARS.find(x=>x.id===S.id);
   $('#stDet').innerHTML='<em>'+esc(S.ch)+'</em><b>'+(open?esc(S.name):'？？？')+'</b><div class="stboss"><canvas width="48" height="80" id="stBossCv"></canvas><span>BOSS<i>'+(open?esc(S.title||c.name):'？？？')+'</i></span></div>'+
     '<p>'+(S.finale?(done?'已通關！謝謝你陪貓娘走到最後。可以再看一次結局。':open?'最終章。黑霧的本體在頂樓等著貓娘——這一次，它長得跟貓娘一模一樣。':'先通過'+esc(STORY[i-1].ch)+'才能挑戰。'):done?'已通關！'+esc(c.name)+' 已經在所有模式解鎖，可以再挑戰一次。':open?'Boss 每隔一段時間會露出弱點，抓準時機猛攻。過關後 '+esc(c.name)+' 會在所有模式解鎖。':'先通過'+esc(STORY[i-1].ch)+'才能挑戰。')+'</p>'+
-    (open?'<p style="color:#ffd23f">第一次過關 ◎ 30　之後每次 ◎ 5'+(ME?'':'（要登入）')+'</p>':'')+
+    (open?'<p style="color:#ffd23f">第一次過關 ◎ 30　之後每次 ◎ 5'+(done?'':'<br>過關前打輸也有 ◎ 5')+(ME?'':'（要登入）')+'</p>':'')+
     '<button class="mb'+(open?'':' ghost')+'" id="bStGo"'+(open?'':' disabled')+'>'+(done?'再挑戰一次':open?'開始'+esc(S.ch):'🔒 尚未解鎖')+'</button>';
   spriteTo($('#stBossCv'),CHARS.indexOf(c),!open,S.finale?shadowPal(c.pal):null);
   $('#bStGo').onclick=()=>{if(!open)return;auInit();sfx('ui');storyStart(i)};
